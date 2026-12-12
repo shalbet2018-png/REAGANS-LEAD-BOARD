@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14231d">
+<title>Reagan's Lead Board</title>
+<style>
+/* Phone-first single column: goal meter, pipeline tabs, supermarket cards with a ready WhatsApp pitch, then reply kit, offers, add-lead, settings and backup. Fonts are system fonts so the app works offline. */
+:root{
+  --bg:#f2f5f1; --card:#fff; --ink:#14231d; --muted:#5b6a64; --line:#dbe2dd;
+  --accent:#d9480f; --accent-ink:#fff; --wa:#1c7c54; --wa-ink:#fff;
+  --good:#1c7c54; --warn:#b26b00; --bad:#b3372f; --chip:#e7eee9; --fu:#3756a8;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1612; --card:#16211c; --ink:#e6eee9; --muted:#93a29b; --line:#25322c;
+  --accent:#ff7a3d; --accent-ink:#1d0a00; --wa:#2fa66f; --wa-ink:#06140d;
+  --good:#46c08a; --warn:#e8a33c; --bad:#ef7b72; --chip:#1f2b26; --fu:#8ea6f0; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+.wrap{max-width:780px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+h1{font-weight:800;font-size:clamp(24px,6.5vw,32px);margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.goal-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big{font-weight:800;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:17px;color:var(--muted);font-weight:600}
+.earned{font-weight:700;color:var(--good);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.stat span{font-size:11.5px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+@media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:500 14px var(--body);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .n{opacity:.65;margin-left:4px;font-variant-numeric:tabular-nums}
+.tabs button.fu-tab{border-color:var(--fu)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters input{flex:1;min-width:150px}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}
+.list{display:flex;flex-direction:column;gap:10px}
+.lead{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lead.is-fu{border-left:4px solid var(--fu)}
+.lead.is-won{border-left:4px solid var(--good)}
+.lead-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.lead-name{font-weight:650;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13px;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12px;background:var(--chip);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.chip.offer{background:color-mix(in srgb,var(--accent) 13%,var(--card));color:var(--accent);font-weight:600;white-space:normal}
+.score{font-weight:800;font-size:15px;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:3px 8px;flex:none;font-variant-numeric:tabular-nums}
+.status{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;border:1px solid currentColor}
+.st-sent{color:var(--muted)}.st-replied,.st-interested{color:var(--warn)}.st-follow_up{color:var(--fu)}.st-won{color:var(--good)}.st-not_interested,.st-has_website,.st-no_whatsapp{color:var(--bad)}.st-new{color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;font:600 14px var(--body);cursor:pointer;text-decoration:none}
+.btn.wa{background:var(--wa);color:var(--wa-ink);border-color:var(--wa)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line));padding:7px 10px;font-size:13px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.tabs button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.phone{font-variant-numeric:tabular-nums;user-select:all}
+.box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;border-radius:10px;padding:10px}
+.fu-box{background:color-mix(in srgb,var(--fu) 7%,var(--card))}
+.deal-box{background:color-mix(in srgb,var(--good) 8%,var(--card))}
+.box label{font-size:12px;font-weight:600;color:var(--muted)}
+.box textarea{min-height:54px;resize:vertical;width:100%}
+.box select,.box input[type=number]{width:100%;min-width:0}
+.box .due{font-size:12px;font-weight:700}
+.due.over{color:var(--bad)}.due.today{color:var(--warn)}
+.note-line{font-size:13px;color:var(--muted);font-style:italic}
+details.preview{border:1px dashed var(--line);border-radius:10px;padding:8px 12px}
+details.preview summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+details.preview pre{white-space:pre-wrap;font:13.5px/1.5 var(--body);margin:8px 0 2px;overflow-wrap:anywhere}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--muted);text-align:center}
+details.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+details.panel>summary{cursor:pointer;font-weight:650}
+.form{display:grid;gap:10px;margin-top:12px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.form textarea{min-height:200px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.note{font-size:13px;color:var(--muted)}
+.kit{border-top:1px dashed var(--line);padding:10px 0}
+.kit-h{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:650}
+.kit pre{white-space:pre-wrap;font:13.5px/1.5 var(--body);margin:6px 0 0;opacity:.88}
+.offer-row{border-top:1px dashed var(--line);padding:10px 0}
+.offer-row b{display:block}
+.offer-row .price{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.banner{background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:9;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Reagan's Lead Board</h1>
+    <p class="sub">Supermarkets around Nairobi. Tap <b>WhatsApp</b>, send the message, then tap <b>Mark sent</b>. One message each. Anyone promising goes to <b>Follow-ups</b>.</p>
+  </header>
+
+  <div class="banner" id="nameBanner" hidden>
+    <span>Add your name so it signs every message:</span>
+    <input id="bannerName" placeholder="Your name" autocomplete="name">
+    <button class="btn primary" type="button" id="bannerSave">Save</button>
+  </div>
+
+  <section class="goal" aria-label="Progress">
+    <div class="goal-top">
+      <div class="big"><span id="won">0</span> <small>/ <span id="goalN">100</span> deals closed</small></div>
+      <div class="earned" id="earned">KES 0 earned</div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+    <div class="stats">
+      <div class="stat"><b id="s-today">0</b><span>Sent today</span></div>
+      <div class="stat"><b id="s-sent">0</b><span>Messaged</span></div>
+      <div class="stat"><b id="s-fu">0</b><span>Follow-ups</span></div>
+      <div class="stat"><b id="s-left">0</b><span>Not yet messaged</span></div>
+    </div>
+    <div class="note" id="s-closed"></div>
+  </section>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="filters">
+    <select id="cat" aria-label="Type"></select>
+    <input id="q" type="search" placeholder="Search name or area" aria-label="Search">
+  </div>
+  <div class="list" id="list"></div>
+
+  <details class="panel">
+    <summary>💬 Reply kit: answers to what supermarkets ask</summary>
+    <p class="note" style="margin:10px 0 4px">Tap Copy, paste in WhatsApp and adjust if needed. End with one clear question, and follow up after 2 days if they go quiet.</p>
+    <div id="replyKit"></div>
+  </details>
+
+  <details class="panel">
+    <summary>🧾 Your 6 offers &amp; prices</summary>
+    <div id="offers" style="margin-top:8px"></div>
+    <p class="note">Payment terms to quote: 50% to start, 50% at launch.</p>
+  </details>
+
+  <details class="panel">
+    <summary>➕ Add a supermarket</summary>
+    <form class="form" id="addform">
+      <div class="two">
+        <label>Name<input id="a-name" required placeholder="e.g. Mama Njeri Minimart"></label>
+        <label>Type<select id="a-cat"></select></label>
+      </div>
+      <div class="two">
+        <label>WhatsApp / phone<input id="a-phone" inputmode="tel" placeholder="07XX XXX XXX"></label>
+        <label>Area<input id="a-area" placeholder="e.g. Kasarani"></label>
+      </div>
+      <div class="actions"><button class="btn primary" type="submit">Add lead</button><span class="note" id="addMsg"></span></div>
+    </form>
+  </details>
+
+  <details class="panel">
+    <summary>✉️ Your details &amp; message for each type</summary>
+    <form class="form" id="setform">
+      <div class="two">
+        <label>Your name<input id="myname" autocomplete="name"></label>
+        <label>Leads per day<input id="daily" type="number" min="5" max="100"></label>
+      </div>
+      <div class="two">
+        <label>Deals goal<input id="goal" type="number" min="1" max="1000"></label>
+        <label>Demo link (optional, shown as {demo})<input id="demo" inputmode="url" placeholder="https://…"></label>
+      </div>
+      <label>Message for<select id="tplcat"></select></label>
+      <label>Message text ({name}, {area}, {demo}, {myname} fill in automatically)<textarea id="tpltext"></textarea></label>
+      <div class="actions"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="tplreset">Reset this message</button><span class="note" id="saved"></span></div>
+    </form>
+  </details>
+
+  <details class="panel">
+    <summary>💾 Backup &amp; restore</summary>
+    <p class="note">Your progress is saved on this phone. Make a backup before you uninstall the app or change phones.</p>
+    <div class="actions">
+      <button class="btn" type="button" id="exportBtn">Copy backup</button>
+      <button class="btn" type="button" id="shareBtn">Share backup</button>
+      <button class="btn" type="button" id="csvBtn">Copy as spreadsheet (CSV)</button>
+    </div>
+    <form class="form" id="importForm">
+      <label>Paste a backup to restore it<textarea id="importText" style="min-height:90px" placeholder='{"app":"reagans-lead-board",…}'></textarea></label>
+      <div class="actions"><button class="btn primary" type="submit">Restore</button><span class="note" id="importMsg"></span></div>
+    </form>
+  </details>
+  <p class="note">155 supermarkets from the goafricaonline.com Kenya directory, collected December 2026. Some numbers may be old: tap <b>✕ No WhatsApp</b> to move them out of the way.</p>
+</div>
+
+<script src="leads.js"></script>
+<script>
+"use strict";
+const SERVICES = [
+  {id:"promo", name:"One-Page Promo or Bio Site", short:"One-page site", what:"A clean single-page site with their services, photos, location, and a direct WhatsApp or call button so social media visitors actually reach them.", time:"2 to 4 days", price:"KES 10,000 - 18,000"},
+  {id:"standard", name:"Standard Business Website", short:"Business website", what:"A 3 to 5 page mobile-friendly website (Home, About, Services, Gallery, Contact) with Google Maps, fast loading, and WhatsApp lead buttons.", time:"1 to 2 weeks", price:"KES 20,000 - 35,000"},
+  {id:"order", name:"WhatsApp Order or Booking Site", short:"WhatsApp order site", what:"A product catalog or booking site where customers pick items and send the full order straight to the business WhatsApp, with Till/Paybill details shown at checkout. No complex payment APIs.", time:"1 to 2 weeks", price:"KES 25,000 - 45,000"},
+  {id:"refresh", name:"Website Refresh and Speed Fix", short:"Refresh & speed fix", what:"Taking an old, broken, or ugly business site and giving it a modern mobile layout, working links, and clean contact forms.", time:"3 to 5 days", price:"KES 12,000 - 25,000"},
+  {id:"design", name:"Pitch Decks, Flyers and Business Proposals", short:"Flyers & proposals", what:"Clean visual proposals, company profiles, and social/promo graphics for businesses pitching clients or partners.", time:"2 to 4 days", price:"KES 5,000 - 15,000"},
+  {id:"care", name:"Monthly Updates and Care", short:"Monthly care", what:"Updating prices, photos, and text plus keeping the site backed up and online every month.", time:"Every month", price:"KES 3,000 - 5,000 / month"}
+];
+const CATS = {
+  mini: {label:"Minimarts & mini supermarkets", offer:"WhatsApp order site",
+    tpl:"Hi {name} team 👋 I came across your shop in {area}.\n\nI build simple WhatsApp order sites for Nairobi minimarts. Your customers open a link, pick items from your product list and the full order lands on your WhatsApp, with your Till/Paybill number shown at checkout. No complicated payment setup, no more writing down orders from calls.\n\n{demo}A WhatsApp order site starts from KES 25,000 and is ready in 1 to 2 weeks. If you'd like something quicker, a one-page site with your location, photos and a WhatsApp button starts from KES 10,000 (ready in 2 to 4 days).\n\nCan I make you a free sample with a few of your products? No obligation.\n\n{myname}"},
+  super: {label:"Neighbourhood supermarkets", offer:"WhatsApp order site",
+    tpl:"Hello {name} team 👋 I came across {name} in {area}.\n\nI build WhatsApp order sites for Nairobi supermarkets. Customers browse your products by category (groceries, household, drinks), add what they need, and the full order with their delivery location comes straight to your WhatsApp. Your Till/Paybill number shows at checkout, so they pay the way they already do.\n\nIt's an easy way to take home-delivery orders from nearby estates and promote your weekly offers.\n\n{demo}WhatsApp order sites start from KES 25,000, ready in 1 to 2 weeks. A full business website with Google Maps starts from KES 20,000.\n\nWould you like a free sample made with some of your products? No obligation.\n\n{myname}"},
+  chain: {label:"Local chains (2+ branches)", offer:"Business website + order site",
+    tpl:"Hello {name} team 👋 I came across your {area} branch.\n\nI build websites for Kenyan supermarkets with more than one branch: every branch on Google Maps with its hours and phone number, your weekly offers, and WhatsApp buttons so each branch gets orders and enquiries directly.\n\nI can also add a WhatsApp order catalogue where customers pick items and the order goes to the nearest branch's WhatsApp, with your Till/Paybill shown at checkout.\n\n{demo}Business websites start from KES 20,000 (1 to 2 weeks). If you already have a site that's slow or outdated, a refresh and speed fix starts from KES 12,000. I can also keep your prices and offers updated every month from KES 3,000.\n\nWho would be the right person to send a short proposal to?\n\n{myname}"},
+  grocer: {label:"Greengrocers & fresh produce", offer:"WhatsApp order site",
+    tpl:"Hi {name} team 👋 I came across your shop in {area}.\n\nI build simple order sites for Nairobi greengrocers: your fruit, vegetables and prices on one page, customers tick what they want, and the full order arrives on your WhatsApp with your Till/Paybill number shown at checkout. Easy to update when prices change.\n\n{demo}A quick one-page site with your location, photos and a WhatsApp button starts from KES 10,000 (2 to 4 days). A full WhatsApp order site starts from KES 25,000.\n\nCan I make you a free sample? No obligation.\n\n{myname}"},
+  wholesale: {label:"Wholesalers & cereals", offer:"Order catalogue + company profile",
+    tpl:"Hello {name} team 👋 I came across your business in {area}.\n\nI build WhatsApp order catalogues for Kenyan wholesalers: shops, hotels and schools see your products with bulk prices, pick quantities, and the full order comes to your WhatsApp with your Paybill details shown at checkout.\n\nI also design clean company profiles and price-list flyers you can send to new customers.\n\n{demo}Order catalogues start from KES 25,000 (1 to 2 weeks). Company profiles and flyers start from KES 5,000 (2 to 4 days).\n\nWould a free sample help? No obligation.\n\n{myname}"}
+};
+const STATUS_LABEL = {new:"Not messaged", sent:"Messaged", replied:"Replied", interested:"Interested", follow_up:"Follow up", won:"Won 🎉", not_interested:"Not interested", has_website:"Has a website", no_whatsapp:"Number not on WhatsApp"};
+const CLOSED = ["not_interested","has_website","no_whatsapp"];
+const TABS = [["today","Today"],["followups","Follow-ups"],["replied","Replied"],["won","Won"],["sent","Messaged"],["closed","Closed"],["all","All"]];
+const KEY = "rlb.v1";
+
+// ---- storage: seed leads + per-lead progress + custom leads + settings, all on the phone ----
+let store = {state:{}, custom:[], settings:{myname:"", daily:40, goal:100, demo:"", templates:{}}, tab:"today"};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) store = {...store, ...s, settings:{...store.settings, ...(s.settings||{})}}; } catch(e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) { toast("Couldn't save on this phone. Storage may be full."); } };
+const allLeads = () => [...(window.SEED_LEADS||[]), ...store.custom].map(l => ({...l, ...(store.state[l.id]||{})}));
+let tab = store.tab || "today";
+
+const $ = id => document.getElementById(id);
+const todayStr = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const plusDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const S = () => store.settings;
+const tplFor = c => (S().templates && S().templates[c]) || CATS[c].tpl;
+const kes = n => "KES " + (Math.round(+n||0)).toLocaleString("en-KE");
+function waNumber(p){ let d=(p||"").replace(/\D/g,""); if(d.startsWith("0")) d="254"+d.slice(1); if(d.startsWith("7")||d.startsWith("1")) d="254"+d; return d; }
+const isFU = l => ["follow_up","interested"].includes(l.status);
+function message(l){
+  const c = CATS[l.category] ? l.category : "super", demo = (S().demo||"").trim();
+  return tplFor(c).replaceAll("{name}", l.name).replaceAll("{area}", (l.area||"Nairobi").replace(/\s*\(.*\)/,""))
+    .replaceAll("{demo}", demo ? "Here's an example: " + demo + "\n\n" : "").replaceAll("{myname}", S().myname||"").trim();
+}
+const waLink = l => "https://wa.me/"+waNumber(l.phone)+"?text="+encodeURIComponent(message(l));
+function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2000); }
+async function copyText(t, msg){
+  try { await navigator.clipboard.writeText(t); toast(msg || "Copied. Paste it in WhatsApp."); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0"; document.body.append(ta); ta.select();
+    try{ document.execCommand("copy"); toast(msg || "Copied."); }catch(_){ toast("Select and copy the text manually."); } ta.remove(); } }
+
+function save(l, patch){ store.state[l.id] = {...(store.state[l.id]||{}), ...patch}; persist(); render(); }
+function setStatus(l, s){ const p = {status:s}; if (s==="sent" && !l.sentAt) p.sentAt = todayStr(); if (s==="follow_up" && !l.followUp) p.followUp = plusDays(2); if (s==="won" && !l.wonAt) p.wonAt = todayStr(); save(l, p); }
+
+function fillSelects(){
+  const opts = Object.entries(CATS).map(([k,v]) => [k, v.label]);
+  $("cat").innerHTML = ""; $("cat").add(new Option("All types","")); opts.forEach(([k,l]) => $("cat").add(new Option(l,k)));
+  $("a-cat").innerHTML = ""; opts.forEach(([k,l]) => $("a-cat").add(new Option(l,k))); $("a-cat").value = "super";
+  $("tplcat").innerHTML = ""; opts.forEach(([k,l]) => $("tplcat").add(new Option(l,k)));
+}
+function dueInfo(d){ if(!d) return ["No date set",""]; const t=todayStr(); if(d<t) return ["Overdue · "+d,"over"]; if(d===t) return ["Due today","today"]; return ["Due "+d,""]; }
+
+function filtered(leads){
+  const c = $("cat").value, q = $("q").value.trim().toLowerCase();
+  let L = leads.filter(l => (!c || l.category===c) && (!q || (l.name+" "+(l.area||"")).toLowerCase().includes(q)));
+  const st = l => l.status || "new";
+  if (tab==="today") L = L.filter(l => st(l)==="new").sort((a,b)=>(b.score||0)-(a.score||0)).slice(0, +S().daily||40);
+  else if (tab==="followups") L = L.filter(isFU).sort((a,b)=>(a.followUp||"9999").localeCompare(b.followUp||"9999"));
+  else if (tab==="replied") L = L.filter(l => st(l)==="replied");
+  else if (tab==="won") L = L.filter(l => st(l)==="won").sort((a,b)=>(b.wonAt||"").localeCompare(a.wonAt||""));
+  else if (tab==="sent") L = L.filter(l => st(l)==="sent").sort((a,b)=>(b.sentAt||"").localeCompare(a.sentAt||""));
+  else if (tab==="closed") L = L.filter(l => CLOSED.includes(st(l)));
+  else L = L.slice().sort((a,b)=>(b.score||0)-(a.score||0));
+  return L;
+}
+
+function render(){
+  const leads = allLeads();
+  const count = s => leads.filter(l => (l.status||"new")===s).length;
+  const fu = count("follow_up") + count("interested"), won = count("won"), goal = +S().goal || 100;
+  $("won").textContent = won; $("goalN").textContent = goal; $("barfill").style.width = Math.min(100, won/goal*100)+"%";
+  $("earned").textContent = kes(leads.filter(l => l.status==="won").reduce((t,l)=>t+(+l.amount||0),0)) + " earned";
+  $("s-today").textContent = leads.filter(l => l.sentAt===todayStr()).length;
+  $("s-sent").textContent = leads.filter(l => l.status && l.status!=="new").length;
+  $("s-fu").textContent = fu; $("s-left").textContent = count("new");
+  $("s-closed").textContent = `Closed: ${count("no_whatsapp")} not on WhatsApp · ${count("has_website")} already have a website · ${count("not_interested")} not interested`;
+  $("nameBanner").hidden = !!(S().myname||"").trim();
+  const counts = {today:Math.min(count("new"), +S().daily||40), followups:fu, replied:count("replied"), won, sent:count("sent"),
+    closed:leads.filter(l => CLOSED.includes(l.status)).length, all:leads.length};
+  $("tabs").innerHTML = "";
+  TABS.forEach(([k,label]) => { const b=document.createElement("button"); b.setAttribute("role","tab"); b.setAttribute("aria-selected", k===tab);
+    if (k==="followups") b.className="fu-tab";
+    b.textContent = label; const n=document.createElement("span"); n.className="n"; n.textContent=counts[k]; b.append(n);
+    b.onclick = () => { tab=k; store.tab=k; persist(); render(); }; $("tabs").append(b); });
+  const L = filtered(leads), list = $("list"); list.innerHTML = "";
+  if (!L.length) { const e=document.createElement("div"); e.className="empty";
+    e.textContent = tab==="today" ? "Today's queue is done. Great work! Check Follow-ups, or add more supermarkets below." : tab==="followups" ? "No follow-ups. Set a lead's status to “Follow up” to see it here." : "Nothing here yet."; list.append(e); return; }
+  L.forEach(l => list.append(card(l)));
+}
+
+function card(l){
+  const el = document.createElement("article"), st = l.status||"new", c = CATS[l.category] ? l.category : "super";
+  el.className = "lead" + (isFU(l) ? " is-fu" : st==="won" ? " is-won" : "");
+  el.innerHTML = `<div class="lead-head"><div class="lead-name"></div><span class="score" title="Priority score"></span></div>
+    <div class="meta"><span class="chip cat"></span><span class="chip offer"></span><span class="area"></span></div>
+    <div class="meta"><span class="contact phone"></span><span class="status st-${st}"></span></div>
+    <div class="actions"></div>`;
+  el.querySelector(".lead-name").textContent = l.name;
+  el.querySelector(".score").textContent = l.score ?? "–";
+  el.querySelector(".cat").textContent = CATS[c].label;
+  el.querySelector(".offer").textContent = "Pitch: " + CATS[c].offer;
+  el.querySelector(".area").textContent = "📍 " + (l.area || "");
+  el.querySelector(".contact").textContent = l.phone || "No number yet";
+  el.querySelector(".status").textContent = STATUS_LABEL[st] + (l.sentAt ? " · "+l.sentAt : "");
+  const a = el.querySelector(".actions");
+
+  if (l.notes && !isFU(l) && st!=="won") { const n=document.createElement("div"); n.className="note-line"; n.textContent = l.notes; el.insertBefore(n, a); }
+
+  if (isFU(l)) {
+    const box = document.createElement("div"); box.className = "box fu-box";
+    const [dTxt, dCls] = dueInfo(l.followUp);
+    box.innerHTML = `<label>Next contact</label><div><input type="date"> <span class="due ${dCls}"></span></div>
+      <label>Notes</label><textarea placeholder="What did they say? Which offer do they want?"></textarea>`;
+    box.querySelector(".due").textContent = dTxt;
+    const di = box.querySelector("input"), ta = box.querySelector("textarea");
+    di.value = l.followUp || ""; ta.value = l.notes || "";
+    di.onchange = () => save(l, {followUp: di.value});
+    ta.onchange = () => { store.state[l.id] = {...(store.state[l.id]||{}), notes: ta.value}; persist(); };
+    el.insertBefore(box, a);
+  }
+  if (st==="won") {
+    const box = document.createElement("div"); box.className = "box deal-box";
+    box.innerHTML = `<label>Service sold</label><select></select><label>Amount (KES)</label><input type="number" inputmode="numeric" min="0" step="500" placeholder="e.g. 25000">`;
+    const sel = box.querySelector("select"), amt = box.querySelector("input");
+    sel.add(new Option("Choose…","")); SERVICES.forEach(s => sel.add(new Option(s.short + " · " + s.price, s.id)));
+    sel.value = l.service || ""; amt.value = l.amount || "";
+    sel.onchange = () => save(l, {service: sel.value});
+    amt.onchange = () => save(l, {amount: +amt.value || 0});
+    el.insertBefore(box, a);
+  }
+  if (st==="new" || st==="sent") {
+    const pv = document.createElement("details"); pv.className = "preview";
+    pv.innerHTML = "<summary>See message</summary><pre></pre>"; pv.querySelector("pre").textContent = message(l);
+    el.insertBefore(pv, a);
+  }
+
+  if (l.phone && st!=="no_whatsapp") {
+    const w=document.createElement("a"); w.className="btn wa"; w.href=waLink(l); w.target="_blank"; w.rel="noopener"; w.textContent= st==="new" ? "WhatsApp" : "WhatsApp again"; a.append(w);
+    const t=document.createElement("a"); t.className="btn"; t.href="tel:"+waNumber(l.phone).replace(/^254/,"0"); t.textContent="Call"; a.append(t);
+  }
+  const cp=document.createElement("button"); cp.className="btn"; cp.type="button"; cp.textContent="Copy message"; cp.onclick=()=>copyText(message(l)); a.append(cp);
+  if (l.maps) { const m=document.createElement("a"); m.className="btn"; m.href=l.maps; m.target="_blank"; m.rel="noopener"; m.textContent="Maps"; a.append(m); }
+  if (st==="new") { const b=document.createElement("button"); b.className="btn primary"; b.type="button"; b.textContent="Mark sent"; b.onclick=()=>{ setStatus(l,"sent"); toast("Marked sent: "+l.name); }; a.append(b); }
+  if (isFU(l)) { const fs=document.createElement("button"); fs.className="btn"; fs.type="button"; fs.textContent="✓ Followed up";
+    fs.title="Logs today's follow-up and sets the next check-in 2 days from now";
+    fs.onclick=()=>{ const d=plusDays(2); save(l,{followSentAt:todayStr(), followUp:d}); toast("Next check-in with "+l.name+": "+d); }; a.append(fs); }
+  if (["new","sent"].includes(st)) {
+    if (l.phone) { const nw=document.createElement("button"); nw.className="btn bad"; nw.type="button"; nw.textContent="✕ No WhatsApp";
+      nw.onclick=()=>{ setStatus(l,"no_whatsapp"); toast(l.name+" moved to Closed"); }; a.append(nw); }
+    const hw=document.createElement("button"); hw.className="btn bad"; hw.type="button"; hw.textContent="✕ Has website";
+    hw.onclick=()=>{ setStatus(l,"has_website"); toast(l.name+" moved to Closed. Tip: pitch the Refresh & speed fix."); }; a.append(hw);
+  }
+  const sel=document.createElement("select"); sel.setAttribute("aria-label","Status for "+l.name);
+  Object.entries(STATUS_LABEL).forEach(([k,v])=>{const o=new Option(v,k); if(k===st) o.selected=true; sel.append(o);});
+  sel.onchange = () => setStatus(l, sel.value); a.append(sel);
+  if (l.custom) { const del=document.createElement("button"); del.className="btn bad"; del.type="button"; del.textContent="Remove";
+    del.onclick=()=>{ store.custom = store.custom.filter(x=>x.id!==l.id); delete store.state[l.id]; persist(); render(); }; a.append(del); }
+  return el;
+}
+
+// ---- reply kit ----
+const REPLIES = [
+ ["They ask: \"How much does it cost?\"", "Thanks for asking! Here's what I offer:\n\n• WhatsApp order site: customers pick items, the order comes to your WhatsApp with your Till/Paybill shown. KES 25,000 - 45,000, ready in 1 to 2 weeks\n• Business website (3 to 5 pages, Google Maps, WhatsApp buttons): KES 20,000 - 35,000, 1 to 2 weeks\n• One-page site with location, photos and WhatsApp button: KES 10,000 - 18,000, 2 to 4 days\n• Refresh of an old website: KES 12,000 - 25,000, 3 to 5 days\n• Flyers, offers posters and company profiles: KES 5,000 - 15,000\n• Monthly updates (prices, offers, photos): KES 3,000 - 5,000 a month\n\nIt's 50% to start and 50% when it's live and you're happy. Which one sounds right for {business}?\n\n{myname}"],
+ ["They ask: \"How do customers pay?\"", "Customers pay the way they already do: your Till or Paybill number shows on the checkout screen, they pay on M-PESA and the order arrives on your WhatsApp with their items, name and delivery location. You confirm the M-PESA message and dispatch. No payment gateway fees and no complicated setup.\n\nShall I make you a free sample with a few of your products?\n\n{myname}"],
+ ["They say: \"We'll get back to you\" / \"Let me ask the owner\"", "Of course, no rush! To make it easy, can I send a short one-page proposal with exactly what's included and the price, so the owner can look at it? I'll check in again on {date} in case there are any questions.\n\n{myname}"],
+ ["They say: \"Send details\" / \"What do you need from us?\"", "Great! To build your free sample I just need:\n1️⃣ 10 to 20 of your popular products with prices (a photo of your price list is fine)\n2️⃣ Your Till or Paybill number\n3️⃣ Your location, opening hours and delivery areas\n\nI'll send the sample within 48 hours. Shall we start?\n\n{myname}"],
+ ["They say: \"We already have a website\"", "That's great! Could you share the link? Many supermarket sites are slow on phones or have old prices, which loses customers. I do refresh and speed fixes from KES 12,000 in 3 to 5 days: modern mobile layout, working links and WhatsApp order buttons. Happy to tell you honestly whether yours needs it.\n\n{myname}"],
+ ["They say: \"Customers just call or WhatsApp us\"", "That's perfect, the order site works with your WhatsApp, not instead of it. Instead of typing lists back and forth, customers send one clear order with items, quantities and their location, and your Till/Paybill is right there. Fewer mistakes, faster deliveries, and you can share the link on your status and with estate groups. Want to see a free sample?\n\n{myname}"],
+ ["They want posters / flyers for offers", "Yes, I design offer posters, flyers and social media graphics for your weekly deals, from KES 5,000, ready in 2 to 4 days. I can also update offers on your website every month from KES 3,000. What offers are you running this month?\n\n{myname}"],
+ ["They like the sample", "So glad you like it! 🙌 We can have the real one live within 1 to 2 weeks. If you're happy to go ahead, I'll send the M-PESA details for the 50% deposit and start today. Shall we go ahead?\n\n{myname}"],
+ ["They agree / say yes", "Amazing, thank you! 🎉 Next steps:\n1️⃣ 50% deposit via M-PESA (I'll send the details)\n2️⃣ You send your product list, prices, photos and Till/Paybill\n3️⃣ I send the finished site for your review\n4️⃣ We go live and you pay the balance\n\nI can also keep your prices and offers updated every month from KES 3,000 if you'd like. Looking forward to working with you!\n\n{myname}"],
+ ["They say no / not now", "No problem at all, thank you for letting me know! If you ever want online orders or a website later, I'm a message away. Wishing you a great season! 🙏\n\n{myname}"],
+ ["They went quiet after interest (2 days later)", "Hi again 👋 just checking in about the WhatsApp order site. Any questions I can answer, or shall I go ahead and make your free sample?\n\n{myname}"]
+];
+function buildKit(){
+  const box = $("replyKit"); box.innerHTML = "";
+  const when = new Date(Date.now()+2*864e5).toLocaleDateString("en-KE", {weekday:"long"});
+  REPLIES.forEach(([q, ans]) => {
+    const fill = t => t.replaceAll("{myname}", S().myname||"").replaceAll("{date}", when).replaceAll("{business}", "your supermarket").trim();
+    const w = document.createElement("div"); w.className = "kit";
+    const h = document.createElement("div"); h.className = "kit-h";
+    const t = document.createElement("span"); t.textContent = q;
+    const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "Copy"; b.onclick = () => copyText(fill(ans));
+    const p = document.createElement("pre"); p.textContent = fill(ans);
+    h.append(t, b); w.append(h, p); box.append(w);
+  });
+}
+function buildOffers(){
+  const box = $("offers"); box.innerHTML = "";
+  SERVICES.forEach((s,i) => { const r = document.createElement("div"); r.className = "offer-row";
+    r.innerHTML = "<b></b><div class='note'></div><div><span class='price'></span> · <span class='time'></span></div>";
+    r.querySelector("b").textContent = (i+1)+". "+s.name; r.querySelector(".note").textContent = s.what;
+    r.querySelector(".price").textContent = s.price; r.querySelector(".time").textContent = s.time; box.append(r); });
+}
+
+// ---- add lead ----
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60) || ("lead-"+Date.now());
+$("addform").addEventListener("submit", ev => { ev.preventDefault();
+  const name = $("a-name").value.trim(); if (!name) return;
+  const area = $("a-area").value.trim(), id = "c-" + slug(name+" "+area);
+  if (allLeads().some(l => l.id===id)) { $("addMsg").textContent = "That one is already on the board."; return; }
+  store.custom.push({id, name, area, phone:$("a-phone").value.trim(), category:$("a-cat").value, score:65, custom:true, added:todayStr(),
+    maps:"https://www.google.com/maps/search/"+encodeURIComponent(name+" "+area+" Kenya")});
+  persist(); $("addMsg").textContent = "Added. It's at the top of Today's queue."; $("addform").reset(); $("a-cat").value="super"; render();
+});
+
+// ---- settings ----
+function fillSettings(){ $("myname").value = S().myname||""; $("daily").value = S().daily||40; $("goal").value = S().goal||100; $("demo").value = S().demo||""; showTpl(); }
+function showTpl(){ $("tpltext").value = tplFor($("tplcat").value || "mini"); }
+$("tplcat").addEventListener("change", showTpl);
+$("tplreset").onclick = () => { $("tpltext").value = CATS[$("tplcat").value].tpl; };
+$("setform").addEventListener("submit", ev => { ev.preventDefault();
+  const c = $("tplcat").value, templates = {...(S().templates||{})};
+  if ($("tpltext").value.trim() === CATS[c].tpl.trim()) delete templates[c]; else templates[c] = $("tpltext").value;
+  store.settings = {...S(), myname:$("myname").value.trim(), daily:Math.max(5,Math.min(100,+$("daily").value||40)), goal:Math.max(1,+$("goal").value||100), demo:$("demo").value.trim(), templates};
+  persist(); buildKit(); render(); $("saved").textContent = "Saved"; setTimeout(()=>$("saved").textContent="",2000);
+});
+$("bannerSave").onclick = () => { const n = $("bannerName").value.trim(); if (!n) return; store.settings.myname = n; persist(); fillSettings(); buildKit(); render(); toast("Thanks, "+n+"!"); };
+$("cat").addEventListener("change", render);
+$("q").addEventListener("input", render);
+
+// ---- backup ----
+const backup = () => JSON.stringify({app:"reagans-lead-board", savedAt:new Date().toISOString(), ...store});
+$("exportBtn").onclick = () => copyText(backup(), "Backup copied. Paste it somewhere safe, e.g. a WhatsApp message to yourself.");
+$("shareBtn").onclick = async () => { if (navigator.share) { try { await navigator.share({title:"Lead board backup", text:backup()}); } catch(e){} } else copyText(backup(), "Sharing isn't available here, so the backup was copied instead."); };
+$("csvBtn").onclick = () => {
+  const esc = v => '"' + String(v ?? "").replaceAll('"','""') + '"';
+  const rows = [["Name","Type","Area","Phone","Status","Sent","Follow-up","Service","Amount KES","Notes"]].concat(
+    allLeads().map(l => [l.name, CATS[l.category]?.label, l.area, l.phone, STATUS_LABEL[l.status||"new"], l.sentAt, l.followUp, (SERVICES.find(s=>s.id===l.service)||{}).short, l.amount, l.notes]));
+  copyText(rows.map(r => r.map(esc).join(",")).join("\n"), "Copied as CSV. Paste into Google Sheets or Excel.");
+};
+$("importForm").addEventListener("submit", ev => { ev.preventDefault();
+  try { const d = JSON.parse($("importText").value);
+    if (d.app !== "reagans-lead-board" || typeof d.state !== "object") throw 0;
+    store = {state:d.state||{}, custom:d.custom||[], settings:{...store.settings, ...(d.settings||{})}, tab:"today"}; tab = "today";
+    persist(); fillSettings(); buildKit(); render(); $("importMsg").textContent = "Restored."; $("importText").value = "";
+  } catch(e) { $("importMsg").textContent = "That doesn't look like a backup from this app."; } });
+
+fillSelects(); fillSettings(); buildKit(); buildOffers(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "reagans-lead-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Supermarket lead board for Nairobi: WhatsApp pitches, follow-ups and deal tracking, packaged as an Android app.",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}
